@@ -168,3 +168,176 @@ This will enable despawning by default on the entity. This is recommended for WA
 ```java
 b -> b.despawn()
 ```
+
+## Configuration
+
+Provides an interface to add custom configuration fields under the entity's section. There are four overloads.
+
+`config(CustomConfigurationInit)`: Initialization only (load left blank)
+
+`config(CustomConfigurationInit, CustomConfigurationLoad)`: Init & load methods
+
+`clientConfig(CustomConfigurationInit)`: Client-side initialization only (load left blank)
+
+`clientConfig(CustomConfigurationInit, CustomConfigurationLoad)`: Client-side init & load methods
+
+`CustomConfigurationInit` is a consumer that provides `CustomConfigurationHolder` and a `ConfigBuilder` on Architectury (`ForgeConfigSpec.Builder` on Forge)
+
+`CustomConfigurationLoad` is a consumer that provides the same `CustomConfigurationHolder` from initialization.
+
+### Usage
+
+Typical usage is to pass built configuration suppliers to the `CustomConfigurationHolder` via `holder.put`.
+
+The implementation of `holder.put` varies based on modding API. Architectury uses the following:
+
+```java
+b -> b.config((holder, builder) -> {
+    holder.put("example_boolean", Boolean.class, builder.define("example_boolean", "Example Comment", false));
+}, holder -> {
+    // Alternatively, use EntityTypeContainer::getCustomConfiguration().getBoolean("example_boolean") directly wherever the field is used and remove this load method.
+    ExampleEntity.example_boolean = holder.getBoolean("example_boolean");
+})
+```
+
+Forge:
+
+```java
+b -> b.config((holder, builder) -> {
+    holder.put(builder.comment("Example Comment").worldRestart().define("example_boolean"));
+}, holder -> {
+    // Alternatively, use EntityTypeContainer.getCustomConfiguration().getBoolean("example_boolean") directly wherever the field is used and remove this load method.
+    ExampleEntity.example_boolean = holder.getBoolean("example_boolean");
+})
+```
+
+The same applies for `clientConfig`, however the holder is in `EntityTypeContainer::getCustomConfigurationClient()`.
+
+## Variants
+
+This provides a builtin way for entities to include texture variants.
+
+### List of IVariant
+
+This is a quick and dirty way to provide a list of variant instances to use. The default implementation provides `EntityVariant`s, which accepts a variant name and variant texture path, but this method allows for custom implementations with non-single-string constructors to be provided.
+
+```java
+b -> b.variants(new EntityVariant("variant_1", "tex_1"), new EntityVariant("variant_2", "tex_2"))
+```
+
+### List of variant names
+
+This is the most common method to use, it will create `EntityVariant`s with the name provided and the texture pointing to `modid:textures/entity/name.png`. By default they will all have heads enabled if the entity is supplied a head configuration.
+
+### Integer
+
+This will create integer named variants from `1` to the parameter. It is essentially a wrapper for the list of variant names that loops up to the provided parameter.
+
+```java
+b -> b.variants(5)
+```
+
+This will create variants `"1", "2", "3", "4", "5"`, in the same fashion as the list of variant names method.
+
+### Constructor + list
+
+This is shorthand allowing for an `IVariant` implementation constructor that accepts a single string to be passed arguments for construction. It will call the function on each supplied string to create the variant list.
+
+Parameters: `Function<String, IVariant> constructor, String... variantArguments`
+
+```java
+b -> b.variants(EntityVariant::new, "1", "2")
+```
+
+## Heads
+
+First, `head()` must be called, then HeadType builder parameters are provided, then `done()` is called to return to a normal EntityTypeContainer builder.
+
+```java
+b -> b.head().mapToNames().setModel(() -> ExampleEntityModel::new).itemGroup(ExampleMod.ITEM_GROUP).done()
+```
+
+A second method that accepts a String will allow the item id of the head to be changed. By default, it is the entity's name with `head` appended.
+
+### HeadType Builder
+
+The HeadType builder provides an interface to map variants to models and textures for the head, as well as provide other miscellaneous information.
+
+When it is finished being used, call `done()` to return to the entity builder.
+
+It is required that a head has the following set on its builder:
+- ID Mapping
+- Model
+- Item Group
+
+#### Item Group (Required)
+
+This specified what creative tab / item group to place the head into.
+
+```java
+b -> b.head().itemGroup(ExampleMod.ITEM_GROUP).done()
+```
+
+#### Mappings (Required)
+
+The head IDs are dynamically mapped to the entity's variants via three methods.
+
+##### Singleton
+
+This is used for entities that have no variants.
+
+```java
+b -> b.singleton("1", "tex")
+```
+
+The above creates a head with the ID: `examplehead_1` (given that the entity is named `example`, and `head()` was not passed a custom name)
+
+The head's texture (when placed) will be from `modid:textures/entity/tex.png`
+
+##### Names
+
+This is the most straightforward, the head IDs are mapped directly to the variant names. Any `IVariant` that returns true for `hasHead()` will be given a head matching its name.
+
+```java
+b -> b.head().mapToNames().done()
+```
+
+#### Numbers
+
+If an entity has named variants, but you want the head IDs mapped to numbers, it will assign an index to each variant by its registration order and map the item IDs to each of those instead.
+
+```java
+b -> b.head().mapToNumbers().done()
+```
+
+#### Custom
+
+This allows any ID mapping scheme to be created. It accepts a function returning an ID given an `IVariant`.
+
+```java
+b -> b.head().mapToCustom(variant -> variant.getName()).done()
+```
+
+#### Model (Required)
+
+This is the model used for rendering the head. It is passed via double supplier to avoid classloading issues on the dedicated server.
+
+```java
+b -> b.head().setModel(() -> ExampleEntityModel::new).done()
+```
+
+#### Allow Floor
+
+This is a simple switch allowing the head to be placed on the floor, not only walls.
+
+```java
+b -> b.head().allowFloor().done()
+```
+
+#### Offset
+
+This allows a global Y offset to be applied to the head model in rendering.
+
+```java
+b -> b.head().offset(1F).done()
+```
