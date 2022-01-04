@@ -1,4 +1,4 @@
-## About
+# About
 
 IMDLib's `EntityRegistrarHandler` and `EntityTypeContainer` system handles the following:
 
@@ -16,6 +16,50 @@ IMDLib's `EntityRegistrarHandler` and `EntityTypeContainer` system handles the f
 
 This is all provided through an extremely efficient and clean builder interface.
 
+# Examples
+
+## All Features Example
+
+Uses official maps and Architectury
+
+```java
+public static final EntityRegistrarHandler H = IMDLib.entityHandler(MOD_ID);
+
+public static final EntityTypeContainer<ExampleEntity> EXAMPLE = H.add(ExampleEntity.class, ExampleEntity::new, "example", () -> Mob.createMobAttributes()
+.add(Attributes.MAX_HEALTH, 10D), b -> b
+.spawn(MobCategory.WATER_CREATURE, 10, 1, 5)
+.spawnCost(1D, 10D)
+.waterPlacement()
+.egg(0x000000, 0xffffff)
+.size(0.5F, 0.5F)
+.biomesOverworld(BiomeTypes.RIVER)
+.variants("red", "green", "blue")
+.head().mapToNames().setModel(ExampleEntityHeadModel::new).itemGroup(ExampleMod.ITEM_GROUP).done()
+.config((holder, builder) -> {
+    holder.put("example_boolean", Boolean.class, builder.define("example_boolean", "Example Comment", false));
+}, holder -> {
+    // Alternatively, use EntityTypeContainer::getCustomConfiguration().getBoolean("example_boolean") directly wherever the field is used and remove this load method.
+    ExampleEntity.example_boolean = holder.getBoolean("example_boolean");
+})
+.clientConfig((holder, builder) -> {
+    holder.put("example_boolean_client", Boolean.class, builder.define("example_boolean_client", "Example Comment", false));
+}, holder -> {
+    ExampleEntity.example_boolean_client = holder.getBoolean("example_boolean_client");
+});
+
+/* Called by the mod class at construction. On Forge, use H.subscribe(modBus) instead (see Usage below) */
+public static void init() {
+    H.init();
+}
+```
+
+## Actual Use Examples
+
+- [Better Animals Plus (Architectury)](https://github.com/itsmeow/betteranimalsplus/blob/1.18/common/src/main/java/dev/itsmeow/betteranimalsplus/init/ModEntities.java)
+- [Better Animals Plus (Forge)](https://github.com/itsmeow/betteranimalsplus/blob/1.16-forge/src/main/java/its_meow/betteranimalsplus/init/ModEntities.java)
+- [Whisperwoods (Architectury)](https://github.com/itsmeow/whisperwoods/blob/1.16/common/src/main/java/dev/itsmeow/whisperwoods/init/ModEntities.java)
+- [Whisperwoods (Forge)](https://github.com/itsmeow/whisperwoods/blob/1.16-forge/src/main/java/dev/itsmeow/whisperwoods/init/ModEntities.java)
+
 # Usage
 
 IMDLib uses exclusively a deferred-registry like system. All entities should be put into `public static final` fields, preferably in a class along the lines of `ModEntities`.
@@ -27,6 +71,18 @@ public static final EntityRegistrarHandler H = IMDLib.entityHandler(MOD_ID);
 ```
 
 You can then register a basic entity using `H.add`. Please note some functions in this example depend on your mappings. I will be using *official mappings*.
+
+The handler MUST be initialized with the mod bus. This varies based on if you are using Forge or Architectury.
+
+On Architectury, call `init()` on the handler when the mod is constructed.
+
+On Forge, the handler must be passed the mod bus at mod construction via the `subscribe()` method.
+
+This can be done as such:
+
+```java
+H.subscribe(FMLJavaModLoadingContext.get().getModEventBus());
+```
 
 This is the minimum required code to register an entity and its attributes.
 
@@ -40,10 +96,10 @@ Additional methods will be documented below. All methods are added to the lambda
 
 Spawns are added via the `spawn` method.
 
-Parameters: `EntityClassification spawnType, int spawnWeight, int minSpawnGroup, int maxSpawnGroup`
+Parameters: `MobCategory spawnType, int spawnWeight, int minSpawnGroup, int maxSpawnGroup`
 
 ```java
-b -> b.spawn(EntityClassification.CREATURE, 10, 1, 5)
+b -> b.spawn(MobCategory.CREATURE, 10, 1, 5)
 ```
 
 ### Spawn Biomes
@@ -163,7 +219,7 @@ b -> b.size(1.5F, 3F)
 
 ## Despawn
 
-This will enable despawning by default on the entity. This is recommended for WATER EntityClassifications due to how Minecraft's water spawning system works.
+This will enable despawning by default on the entity. This is recommended for WATER MobCategory due to how Minecraft's water spawning system works.
 
 ```java
 b -> b.despawn()
@@ -254,7 +310,7 @@ b -> b.variants(EntityVariant::new, "1", "2")
 First, `head()` must be called, then HeadType builder parameters are provided, then `done()` is called to return to a normal EntityTypeContainer builder.
 
 ```java
-b -> b.head().mapToNames().setModel(() -> ExampleEntityModel::new).itemGroup(ExampleMod.ITEM_GROUP).done()
+b -> b.head().mapToNames().setModel(() -> ExampleEntityHeadModel::new).itemGroup(ExampleMod.ITEM_GROUP).done()
 ```
 
 A second method that accepts a String will allow the item id of the head to be changed. By default, it is the entity's name with `head` appended.
@@ -323,7 +379,7 @@ b -> b.head().mapToCustom(variant -> variant.getName()).done()
 This is the model used for rendering the head. It is passed via double supplier to avoid classloading issues on the dedicated server.
 
 ```java
-b -> b.head().setModel(() -> ExampleEntityModel::new).done()
+b -> b.head().setModel(() -> ExampleEntityHeadModel::new).done()
 ```
 
 #### Allow Floor
