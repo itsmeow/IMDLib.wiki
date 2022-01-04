@@ -8,7 +8,7 @@ These interfaces provide a large amounts of default methods to allow for ease of
 
 [Better Animals Plus includes many implementations](https://github.com/itsmeow/betteranimalsplus/tree/1.16/common/src/main/java/dev/itsmeow/betteranimalsplus/common/entity/util/abstracts) of these interfaces onto various `LivingEntity` subclasses.
 
-[Here are the Forge implementations](https://github.com/itsmeow/betteranimalsplus/tree/1.16-forge/src/main/java/dev/itsmeow/betteranimalsplus/common/entity/util/abstracts)
+[Here are the Forge implementations](https://github.com/itsmeow/betteranimalsplus/tree/1.16-forge/src/main/java/its_meow/betteranimalsplus/common/entity/util/abstracts)
 
 ## IContainerEntity
 
