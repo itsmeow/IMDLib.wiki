@@ -302,7 +302,7 @@ This is the most straightforward, the head IDs are mapped directly to the varian
 b -> b.head().mapToNames().done()
 ```
 
-#### Numbers
+##### Numbers
 
 If an entity has named variants, but you want the head IDs mapped to numbers, it will assign an index to each variant by its registration order and map the item IDs to each of those instead.
 
@@ -310,7 +310,7 @@ If an entity has named variants, but you want the head IDs mapped to numbers, it
 b -> b.head().mapToNumbers().done()
 ```
 
-#### Custom
+##### Custom
 
 This allows any ID mapping scheme to be created. It accepts a function returning an ID given an `IVariant`.
 
