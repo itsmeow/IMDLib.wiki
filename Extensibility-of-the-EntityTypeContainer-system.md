@@ -2,6 +2,10 @@
 
 The `EntityTypeContainer` class (and its builders) are designed to be extended and added to. You can also extend `EntityRegistrarHandler` to include shorthand for new `EntityTypeContainer` subclasses. IMDLib natively includes an extended `EntityTypeContainer`!
 
+[Example in IMDLib](https://github.com/itsmeow/IMDLib/blob/1.16-architectury/common/src/main/java/dev/itsmeow/imdlib/entity/util/EntityTypeContainerContainable.java)
+
+[Example in Better Animals Plus](https://github.com/itsmeow/betteranimalsplus/blob/1.16/common/src/main/java/dev/itsmeow/betteranimalsplus/common/entity/util/EntityTypeContainerBAPTameable.java)
+
 ## How to Extend
 
 Because of the complicated generic typing nature of builders and wrappers, I created a way to properly chain said extensions infinitely. Here is a chart of the inheritance that I made.
