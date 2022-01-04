@@ -16,6 +16,8 @@ IMDLib's `EntityRegistrarHandler` and `EntityTypeContainer` system handles the f
 
 This is all provided through an extremely efficient and clean builder interface.
 
+Please be sure to review [Required Entity Interfaces](https://github.com/itsmeow/IMDLib/wiki/Required-Entity-Interfaces/) to ensure function of your entities following use of this system.
+
 # Examples
 
 ## All Features Example
